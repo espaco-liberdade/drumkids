@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drum Kids - Master Course</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* VISUAL KIDS & NEON STYLE */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #0f172a;
+            background-image: radial-gradient(circle at 50% 50%, #1e293b 2px, transparent 2px);
+            background-size: 40px 40px;
+            color: white;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        h1, h2, h3, .fun-font { font-family: 'Fredoka', cursive; }
+        
+        /* Language Buttons */
+        .lang-active { opacity: 1; transform: scale(1.15); border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.3); box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+        .lang-idle { opacity: 0.5; border-color: transparent; }
+        .lang-idle:hover { opacity: 0.8; transform: scale(1.05); }
+
+        /* Lesson Cards Hover Effects */
+        .lesson-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateZ(0);
+            will-change: transform, box-shadow;
+        }
+        .lesson-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px rgba(56, 189, 248, 0.3);
+            border-color: #38bdf8;
+        }
+        .lesson-card:active { transform: scale(0.98); }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 md:p-8">
+
+    <!-- TOP BAR: LANGUAGES -->
+    <div class="w-full max-w-7xl flex justify-end gap-3 mb-4">
+        <!-- Ordem Alfabética: Alemão(DE), Espanhol(ES), Inglês(EN), Italiano(IT), Português(PT) -->
+        <button onclick="setLanguage('de')" id="lang-de" class="lang-idle border-2 rounded-xl px-3 py-2 text-2xl transition-all">🇩🇪</button>
+        <button onclick="setLanguage('es')" id="lang-es" class="lang-idle border-2 rounded-xl px-3 py-2 text-2xl transition-all">🇪🇸</button>
+        <button onclick="setLanguage('en')" id="lang-en" class="lang-active border-2 rounded-xl px-3 py-2 text-2xl transition-all">🇺🇸</button>
+        <button onclick="setLanguage('it')" id="lang-it" class="lang-idle border-2 rounded-xl px-3 py-2 text-2xl transition-all">🇮🇹</button>
+        <button onclick="setLanguage('pt')" id="lang-pt" class="lang-idle border-2 rounded-xl px-3 py-2 text-2xl transition-all">🇧🇷</button>
+    </div>
+
+    <!-- HEADER -->
+    <header class="text-center w-full max-w-4xl mb-8">
+        <div class="inline-block bg-slate-900/80 px-8 py-4 rounded-[3rem] border-4 border-slate-800 shadow-2xl backdrop-blur-sm mb-6">
+            <h1 class="text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 fun-font mb-2 drop-shadow-lg">
+                Drum Kids
+            </h1>
+            <p id="ui-subtitle" class="text-slate-300 font-bold uppercase tracking-[0.2em] text-sm md:text-base">
+                The Ultimate 50-Lesson Course for Kids (4+)!
+            </p>
+        </div>
+
+        <!-- AUDIO WARNING (CRITICAL FOR MOBILE) -->
+        <div class="bg-gradient-to-r from-amber-500 to-orange-600 p-1 rounded-2xl shadow-[0_0_20px_rgba(245,158,11,0.4)] animate-pulse">
+            <div class="bg-slate-900/90 rounded-xl p-4 flex items-center justify-center gap-4">
+                <span class="text-4xl">⚠️</span>
+                <div class="text-left">
+                    <h3 id="ui-warnTitle" class="text-amber-400 font-bold fun-font text-xl uppercase tracking-wider">Audio Tips for Mobile / Tablets</h3>
+                    <p id="ui-warnText" class="text-slate-200 text-sm font-semibold">For perfect sound: Use <strong>Google Chrome</strong>. If using an iPhone/iPad, make sure the <strong>Physical Silent Switch</strong> on the side of the device is OFF!</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- LESSONS GRID -->
+    <div class="w-full max-w-7xl">
+        <h2 id="ui-courseIndex" class="text-3xl font-bold text-white fun-font mb-6 border-b-2 border-slate-700 pb-2">
+            Course Index
+        </h2>
+        
+        <div id="grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 pb-12">
+            <!-- Lessons injected by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // ========================================================
+        // UI TRANSLATIONS (Header, Warnings, Interface)
+        // ========================================================
+        const uiText = {
+            en: {
+                subtitle: "The Ultimate 50-Lesson Course for Kids (4+)!",
+                warnTitle: "Audio Tips for Mobile / Tablets",
+                warnText: "For perfect sound: Use <strong>Google Chrome</strong>. If using an iPhone/iPad, make sure the <strong>Physical Silent Switch</strong> on the side of the device is OFF!",
+                courseIndex: "Course Index"
+            },
+            pt: {
+                subtitle: "O Melhor Curso de 50 Lições para Crianças (4+)!",
+                warnTitle: "Dicas de Áudio para Celular / Tablet",
+                warnText: "Para som perfeito: Use <strong>Google Chrome</strong>. Se usar iPhone/iPad, garanta que a <strong>Chave Silenciosa Física</strong> na lateral esteja DESLIGADA!",
+                courseIndex: "Índice do Curso"
+            },
+            es: {
+                subtitle: "¡El Mejor Curso de 50 Lecciones para Niños (4+)!",
+                warnTitle: "Consejos de Audio para Móvil / Tablet",
+                warnText: "Para un sonido perfecto: Usa <strong>Google Chrome</strong>. Si usas iPhone/iPad, asegúrate de que el <strong>Interruptor de Silencio Físico</strong> lateral esté APAGADO.",
+                courseIndex: "Índice del Curso"
+            },
+            it: {
+                subtitle: "Il Miglior Corso di 50 Lezioni per Bambini (4+)!",
+                warnTitle: "Suggerimenti Audio per Cellulari / Tablet",
+                warnText: "Per un suono perfetto: Usa <strong>Google Chrome</strong>. Su iPhone/iPad, assicurati che l'<strong>Interruttore Silenzioso Fisico</strong> laterale sia SPENTO!",
+                courseIndex: "Indice del Corso"
+            },
+            de: {
+                subtitle: "Der Ultimative 50-Lektionen-Kurs für Kinder (4+)!",
+                warnTitle: "Audio-Tipps für Handys / Tablets",
+                warnText: "Für perfekten Sound: Verwenden Sie <strong>Google Chrome</strong>. Bei iPhone/iPad sicherstellen, dass der <strong>physische Stummschalter</strong> an der Seite AUS ist!",
+                courseIndex: "Kursindex"
+            }
+        };
+
+        // ========================================================
+        // CURRICULUM DATABASE (51 Lessons)
+        // ========================================================
+        // t = Title, d = Description
+        const curriculum = [
+            {
+                id: 0, icon: "🎓",
+                en: { t: "Lesson 0: Introduction", d: "Who is this course for? Learn drum parts, Metronome, and BPM!" },
+                pt: { t: "Lição 0: Introdução", d: "Para quem é o curso? Aprenda as partes da bateria, Metrônomo e BPM!" },
+                es: { t: "Lección 0: Introducción", d: "¿Para quién es? ¡Aprende las partes, Metrónomo y BPM!" },
+                it: { t: "Lezione 0: Introduzione", d: "Per chi è? Impara le parti, il Metronomo e i BPM!" },
+                de: { t: "Lektion 0: Einführung", d: "Für wen ist das? Lerne die Teile, Metronom und BPM!" }
+            },
+            {
+                id: 1, icon: "🥁",
+                en: { t: "Lesson 1: The Heartbeat", d: "Just Kick and Snare. The foundation of everything." },
+                pt: { t: "Lição 1: O Coração", d: "Apenas Bumbo e Caixa. A base de tudo." },
+                es: { t: "Lección 1: El Corazón", d: "Solo Bombo y Caja. La base de todo." },
+                it: { t: "Lezione 1: Il Cuore", d: "Solo Cassa e Rullante. Le fondamenta." },
+                de: { t: "Lektion 1: Der Herzschlag", d: "Nur Bassdrum und Snare. Das Fundament." }
+            },
+            {
+                id: 2, icon: "🟡",
+                en: { t: "Lesson 2: Hi-Hat Magic", d: "Adding the right hand continuously." },
+                pt: { t: "Lição 2: Mágica do Chimbal", d: "Adicionando a mão direita sem parar." },
+                es: { t: "Lección 2: Magia del Hi-Hat", d: "Añadiendo la mano derecha sin parar." },
+                it: { t: "Lezione 2: Magia del Charleston", d: "Aggiungendo la mano destra continuamente." },
+                de: { t: "Lektion 2: Hi-Hat Magie", d: "Rechte Hand durchgehend hinzufügen." }
+            },
+            {
+                id: 3, icon: "🎸",
+                en: { t: "Lesson 3: Basic Rock", d: "Like 'Billie Jean' (Michael Jackson) @ 117 BPM." },
+                pt: { t: "Lição 3: Rock Básico", d: "Como 'Billie Jean' (Michael Jackson) @ 117 BPM." },
+                es: { t: "Lección 3: Rock Básico", d: "Como 'Billie Jean' (Michael Jackson) @ 117 BPM." },
+                it: { t: "Lezione 3: Rock Base", d: "Come 'Billie Jean' (Michael Jackson) @ 117 BPM." },
+                de: { t: "Lektion 3: Basic Rock", d: "Wie 'Billie Jean' (Michael Jackson) @ 117 BPM." }
+            },
+            {
+                id: 4, icon: "⚡",
+                en: { t: "Lesson 4: Fast Punk Rock", d: "Train your speed! Practice @ 160 BPM." },
+                pt: { t: "Lição 4: Punk Rock Rápido", d: "Treine sua velocidade! Pratique @ 160 BPM." },
+                es: { t: "Lección 4: Punk Rock Rápido", d: "¡Entrena tu velocidad! Practica @ 160 BPM." },
+                it: { t: "Lezione 4: Punk Rock Veloce", d: "Allena la velocità! Esercitati @ 160 BPM." },
+                de: { t: "Lektion 4: Punk Rock Schnell", d: "Trainiere deine Geschwindigkeit! @ 160 BPM." }
+            },
+            {
+                id: 5, icon: "🕺",
+                en: { t: "Lesson 5: Four on the Floor", d: "Like 'Stayin Alive' (Bee Gees) @ 104 BPM." },
+                pt: { t: "Lição 5: Quatro no Chão", d: "Como 'Stayin Alive' (Bee Gees) @ 104 BPM." },
+                es: { t: "Lección 5: Cuatro en el Piso", d: "Como 'Stayin Alive' (Bee Gees) @ 104 BPM." },
+                it: { t: "Lezione 5: Cassa in Quarti", d: "Come 'Stayin Alive' (Bee Gees) @ 104 BPM." },
+                de: { t: "Lektion 5: Four on the Floor", d: "Wie 'Stayin Alive' (Bee Gees) @ 104 BPM." }
+            },
+            {
+                id: 6, icon: "🔥",
+                en: { t: "Lesson 6: Double Kick", d: "Like 'We Will Rock You' (Queen) @ 81 BPM." },
+                pt: { t: "Lição 6: Bumbo Duplo", d: "Como 'We Will Rock You' (Queen) @ 81 BPM." },
+                es: { t: "Lección 6: Bombo Doble", d: "Como 'We Will Rock You' (Queen) @ 81 BPM." },
+                it: { t: "Lezione 6: Doppia Cassa", d: "Come 'We Will Rock You' (Queen) @ 81 BPM." },
+                de: { t: "Lektion 6: Doppel-Bassdrum", d: "Wie 'We Will Rock You' (Queen) @ 81 BPM." }
+            },
+            {
+                id: 7, icon: "🦘",
+                en: { t: "Lesson 7: The Offbeat", d: "The Kick jumps on the 'and' of 2." },
+                pt: { t: "Lição 7: O Contratempo", d: "O Bumbo pula na letra 'e' do tempo 2." },
+                es: { t: "Lección 7: El Contratiempo", d: "El Bombo salta en la letra 'y' del tiempo 2." },
+                it: { t: "Lezione 7: Il Controtempo", d: "La cassa salta sulla 'e' del 2." },
+                de: { t: "Lektion 7: Der Offbeat", d: "Die Bassdrum springt auf das 'und' von 2." }
+            },
+            {
+                id: 8, icon: "🤘",
+                en: { t: "Lesson 8: Heavy Rock", d: "Like 'Back in Black' (AC/DC) @ 94 BPM." },
+                pt: { t: "Lição 8: Rock Pesado", d: "Como 'Back in Black' (AC/DC) @ 94 BPM." },
+                es: { t: "Lección 8: Rock Pesado", d: "Como 'Back in Black' (AC/DC) @ 94 BPM." },
+                it: { t: "Lezione 8: Hard Rock", d: "Come 'Back in Black' (AC/DC) @ 94 BPM." },
+                de: { t: "Lektion 8: Heavy Rock", d: "Wie 'Back in Black' (AC/DC) @ 94 BPM." }
+            },
+            {
+                id: 9, icon: "🧩",
+                en: { t: "Lesson 9: Broken Groove", d: "The kick surprises on the 'and' of 3!" },
+                pt: { t: "Lição 9: Groove Quebrado", d: "O bumbo surpreende na letra 'e' do 3!" },
+                es: { t: "Lección 9: Groove Roto", d: "¡El bombo sorprende en la 'y' del 3!" },
+                it: { t: "Lezione 9: Groove Spezzato", d: "La cassa sorprende sulla 'e' del 3!" },
+                de: { t: "Lektion 9: Broken Groove", d: "Die Bassdrum überrascht auf 'und' von 3!" }
+            },
+            {
+                id: 10, icon: "🛢️",
+                en: { t: "Lesson 10: Meet the Toms", d: "Discovering the High Tom and Floor Tom." },
+                pt: { t: "Lição 10: Conheça os Tons", d: "Descobrindo o Tom 1 e o Surdo." },
+                es: { t: "Lección 10: Conoce los Toms", d: "Descubriendo el Tom Alto y el Base." },
+                it: { t: "Lezione 10: Scopri i Tom", d: "Alla scoperta del Tom Alto e del Timpano." },
+                de: { t: "Lektion 10: Triff die Toms", d: "Entdecke das High Tom und Standtom." }
+            },
+            {
+                id: 11, icon: "🌪️",
+                en: { t: "Lesson 11: First Drum Fill", d: "Rolling from the Snare to the Toms." },
+                pt: { t: "Lição 11: Primeira Virada", d: "Rufando da Caixa para os Tons." },
+                es: { t: "Lección 11: Primer Redoble", d: "Rodando de la Caja a los Toms." },
+                it: { t: "Lezione 11: Primo Fill", d: "Rullando dal Rullante ai Tom." },
+                de: { t: "Lektion 11: Erstes Drum-Fill", d: "Rollen von der Snare zu den Toms." }
+            },
+            {
+                id: 12, icon: "😮",
+                en: { t: "Lesson 12: Open Hi-Hat", d: "The famous 'Ssh' sound with the left foot." },
+                pt: { t: "Lição 12: Chimbal Aberto", d: "O famoso som de 'Shh' com o pé esquerdo." },
+                es: { t: "Lección 12: Hi-Hat Abierto", d: "El famoso sonido 'Shh' con el pie izquierdo." },
+                it: { t: "Lezione 12: Charleston Aperto", d: "Il famoso suono 'Shh' col piede sinistro." },
+                de: { t: "Lektion 12: Offene Hi-Hat", d: "Der berühmte 'Ssh'-Sound mit dem linken Fuß." }
+            },
+            {
+                id: 13, icon: "🪩",
+                en: { t: "Lesson 13: Disco Groove", d: "Open Hi-Hat on every offbeat ('and')." },
+                pt: { t: "Lição 13: Ritmo Disco", d: "Chimbal aberto em todo contratempo ('e')." },
+                es: { t: "Lección 13: Ritmo Disco", d: "Hi-Hat abierto en cada contratiempo ('y')." },
+                it: { t: "Lezione 13: Ritmo Disco", d: "Charleston aperto in ogni controtempo ('e')." },
+                de: { t: "Lektion 13: Disco Groove", d: "Offene Hi-Hat auf jedem Offbeat ('und')." }
+            },
+            {
+                id: 14, icon: "🐢",
+                en: { t: "Lesson 14: Half-Time Feel", d: "Like 'Kashmir' (Led Zeppelin) @ 160 BPM." },
+                pt: { t: "Lição 14: Tempo Metade", d: "Como 'Kashmir' (Led Zeppelin) @ 160 BPM." },
+                es: { t: "Lección 14: Medio Tiempo", d: "Como 'Kashmir' (Led Zeppelin) @ 160 BPM." },
+                it: { t: "Lezione 14: Mezzo Tempo", d: "Come 'Kashmir' (Led Zeppelin) @ 160 BPM." },
+                de: { t: "Lektion 14: Half-Time", d: "Wie 'Kashmir' (Led Zeppelin) @ 160 BPM." }
+            },
+            {
+                id: 15, icon: "🚂",
+                en: { t: "Lesson 15: Train Beat", d: "Country style alternating hands quickly." },
+                pt: { t: "Lição 15: Ritmo de Trem", d: "Estilo Country alternando mãos rápido." },
+                es: { t: "Lección 15: Ritmo de Tren", d: "Estilo Country alternando manos rápido." },
+                it: { t: "Lezione 15: Ritmo Treno", d: "Stile Country alternando le mani veloce." },
+                de: { t: "Lektion 15: Train Beat", d: "Country-Stil, Hände schnell abwechselnd." }
+            },
+            {
+                id: 16, icon: "😊",
+                en: { t: "Lesson 16: Happy Pop", d: "Like 'Happy' (Pharrell) @ 160 BPM." },
+                pt: { t: "Lição 16: Pop Feliz", d: "Como 'Happy' (Pharrell) @ 160 BPM." },
+                es: { t: "Lección 16: Pop Feliz", d: "Como 'Happy' (Pharrell) @ 160 BPM." },
+                it: { t: "Lezione 16: Pop Felice", d: "Come 'Happy' (Pharrell) @ 160 BPM." },
+                de: { t: "Lektion 16: Happy Pop", d: "Wie 'Happy' (Pharrell) @ 160 BPM." }
+            },
+            {
+                id: 17, icon: "🦍",
+                en: { t: "Lesson 17: Tribal Floor Tom", d: "Using the low tom instead of Hi-Hat." },
+                pt: { t: "Lição 17: Surdo Tribal", d: "Usando o surdo no lugar do Chimbal." },
+                es: { t: "Lección 17: Tom Base Tribal", d: "Usando el tom base en lugar del Hi-Hat." },
+                it: { t: "Lezione 17: Timpano Tribale", d: "Usando il timpano invece del Charleston." },
+                de: { t: "Lektion 17: Tribal Standtom", d: "Verwendung des Standtoms statt Hi-Hat." }
+            },
+            {
+                id: 18, icon: "👐",
+                en: { t: "Lesson 18: 16th Hi-Hats", d: "Both hands playing the Hi-Hat very fast." },
+                pt: { t: "Lição 18: Chimbal Semicolcheia", d: "As duas mãos tocando o chimbal rápido." },
+                es: { t: "Lección 18: Hi-Hat Semicorcheas", d: "Ambas manos tocando el Hi-Hat rápido." },
+                it: { t: "Lezione 18: Charleston Sedicesimi", d: "Entrambe le mani sul Charleston veloce." },
+                de: { t: "Lektion 18: 16tel Hi-Hats", d: "Beide Hände spielen Hi-Hat sehr schnell." }
+            },
+            {
+                id: 19, icon: "🎷",
+                en: { t: "Lesson 19: Slow Blues", d: "The 6/8 triplet feel. 1-2-3, 4-5-6." },
+                pt: { t: "Lição 19: Blues Lento", d: "A sensação tercinada 6/8. 1-2-3, 4-5-6." },
+                es: { t: "Lección 19: Blues Lento", d: "La sensación de tresillo 6/8. 1-2-3, 4-5-6." },
+                it: { t: "Lezione 19: Blues Lento", d: "Sensazione terzinata 6/8. 1-2-3, 4-5-6." },
+                de: { t: "Lektion 19: Slow Blues", d: "Das 6/8-Triolen-Gefühl. 1-2-3, 4-5-6." }
+            },
+            {
+                id: 20, icon: "🕶️",
+                en: { t: "Lesson 20: Funk Basics", d: "Like 'Uptown Funk' (Bruno Mars) @ 115 BPM." },
+                pt: { t: "Lição 20: Funk Básico", d: "Como 'Uptown Funk' (Bruno Mars) @ 115 BPM." },
+                es: { t: "Lección 20: Funk Básico", d: "Como 'Uptown Funk' (Bruno Mars) @ 115 BPM." },
+                it: { t: "Lezione 20: Funk Base", d: "Come 'Uptown Funk' (Bruno Mars) @ 115 BPM." },
+                de: { t: "Lektion 20: Funk Basics", d: "Wie 'Uptown Funk' (Bruno Mars) @ 115 BPM." }
+            },
+            {
+                id: 21, icon: "🤪",
+                en: { t: "Lesson 21: Syncopation", d: "Kick drum avoids the main numbers." },
+                pt: { t: "Lição 21: Síncope", d: "O bumbo foge dos números principais." },
+                es: { t: "Lección 21: Síncopa", d: "El bombo evita los números principales." },
+                it: { t: "Lezione 21: Sincope", d: "La cassa evita i numeri principali." },
+                de: { t: "Lektion 21: Synkopierung", d: "Bassdrum meidet die Hauptzahlen." }
+            },
+            {
+                id: 22, icon: "👻",
+                en: { t: "Lesson 22: Ghost Notes", d: "Super quiet snare hits between beats." },
+                pt: { t: "Lição 22: Notas Fantasmas", d: "Batidas super baixinhas na caixa." },
+                es: { t: "Lección 22: Notas Fantasma", d: "Golpes muy suaves en la caja." },
+                it: { t: "Lezione 22: Note Fantasma", d: "Colpi di rullante super silenziosi." },
+                de: { t: "Lektion 22: Ghost Notes", d: "Super leise Snare-Schläge dazwischen." }
+            },
+            {
+                id: 23, icon: "🥢",
+                en: { t: "Lesson 23: Rim Click", d: "Hitting the metal rim of the Snare." },
+                pt: { t: "Lição 23: Aro de Caixa", d: "Batendo no aro de metal da caixa." },
+                es: { t: "Lección 23: Aro de Caja", d: "Golpeando el aro de metal de la caja." },
+                it: { t: "Lezione 23: Bordo Rullante", d: "Colpire il bordo di metallo del rullante." },
+                de: { t: "Lektion 23: Rim Click", d: "Schlagen auf den Metallrand der Snare." }
+            },
+            {
+                id: 24, icon: "🇯🇲",
+                en: { t: "Lesson 24: Reggae One Drop", d: "Like 'Three Little Birds' (Bob Marley) @ 74 BPM." },
+                pt: { t: "Lição 24: Reggae One Drop", d: "Como 'Three Little Birds' (B. Marley) @ 74 BPM." },
+                es: { t: "Lección 24: Reggae One Drop", d: "Como 'Three Little Birds' (B. Marley) @ 74 BPM." },
+                it: { t: "Lezione 24: Reggae One Drop", d: "Come 'Three Little Birds' (B. Marley) @ 74 BPM." },
+                de: { t: "Lektion 24: Reggae One Drop", d: "Wie 'Three Little Birds' (B. Marley) @ 74 BPM." }
+            },
+            {
+                id: 25, icon: "🥁",
+                en: { t: "Lesson 25: Rock Fill 1", d: "16th notes around all the Toms." },
+                pt: { t: "Lição 25: Virada de Rock 1", d: "Semicolcheias por todos os Tons." },
+                es: { t: "Lección 25: Redoble Rock 1", d: "Semicorcheas por todos los Toms." },
+                it: { t: "Lezione 25: Fill Rock 1", d: "Sedicesimi su tutti i Tom." },
+                de: { t: "Lektion 25: Rock Fill 1", d: "16tel Noten über alle Toms." }
+            },
+            {
+                id: 26, icon: "🛸",
+                en: { t: "Lesson 26: Ride Cymbal", d: "Moving right hand to the big cymbal." },
+                pt: { t: "Lição 26: Prato de Condução", d: "Movendo a mão direita pro prato grande." },
+                es: { t: "Lección 26: Plato Ride", d: "Moviendo la mano derecha al plato grande." },
+                it: { t: "Lezione 26: Piatto Ride", d: "Spostare la mano destra sul piatto grande." },
+                de: { t: "Lektion 26: Ride-Becken", d: "Rechte Hand wechselt zum großen Becken." }
+            },
+            {
+                id: 27, icon: "🔔",
+                en: { t: "Lesson 27: Ride Bell", d: "Hitting the metal dome of the Ride." },
+                pt: { t: "Lição 27: Cúpula do Ride", d: "Batendo no sino de metal do prato." },
+                es: { t: "Lección 27: Campana del Ride", d: "Golpeando la campana de metal del plato." },
+                it: { t: "Lezione 27: Campana Ride", d: "Colpire la campana di metallo del piatto." },
+                de: { t: "Lektion 27: Ride-Glocke", d: "Schlagen auf die Metallkuppe des Rides." }
+            },
+            {
+                id: 28, icon: "💥",
+                en: { t: "Lesson 28: Crash on 1", d: "Exploding the Crash Cymbal on beat 1." },
+                pt: { t: "Lição 28: Ataque no 1", d: "Explodindo o Prato de Ataque no tempo 1." },
+                es: { t: "Lección 28: Crash en el 1", d: "Explotando el Plato Crash en el tiempo 1." },
+                it: { t: "Lezione 28: Crash sull'1", d: "Esplodere il Piatto Crash sul tempo 1." },
+                de: { t: "Lektion 28: Crash auf 1", d: "Explosion des Crash-Beckens auf Schlag 1." }
+            },
+            {
+                id: 29, icon: "🫣",
+                en: { t: "Lesson 29: Anticipation", d: "Crash cymbal hits early on the 'and' of 4." },
+                pt: { t: "Lição 29: Antecipação", d: "Prato de ataque bate antes, no 'e' do 4." },
+                es: { t: "Lección 29: Anticipación", d: "El Crash golpea antes, en la 'y' del 4." },
+                it: { t: "Lezione 29: Anticipo", d: "Il Crash suona in anticipo sulla 'e' del 4." },
+                de: { t: "Lektion 29: Antizipation", d: "Crash-Becken schlägt früh auf 'und' von 4." }
+            },
+            {
+                id: 30, icon: "🔀",
+                en: { t: "Lesson 30: Paradiddle Prep", d: "Right-Left-Right-Right technique." },
+                pt: { t: "Lição 30: Paradiddle", d: "Técnica Direita-Esquerda-Direita-Direita." },
+                es: { t: "Lección 30: Paradiddle", d: "Técnica Derecha-Izquierda-Derecha-Derecha." },
+                it: { t: "Lezione 30: Paradiddle", d: "Tecnica Destra-Sinistra-Destra-Destra." },
+                de: { t: "Lektion 30: Paradiddle", d: "Rechts-Links-Rechts-Rechts Technik." }
+            },
+            {
+                id: 31, icon: "🌴",
+                en: { t: "Lesson 31: Bossa Nova", d: "Brazilian smooth groove basics." },
+                pt: { t: "Lição 31: Bossa Nova", d: "O básico do gingado brasileiro." },
+                es: { t: "Lección 31: Bossa Nova", d: "Conceptos básicos del ritmo brasileño." },
+                it: { t: "Lezione 31: Bossa Nova", d: "Basi del groove dolce brasiliano." },
+                de: { t: "Lektion 31: Bossa Nova", d: "Brasilianische weiche Groove-Basics." }
+            },
+            {
+                id: 32, icon: "🐴",
+                en: { t: "Lesson 32: The Shuffle", d: "The galloping Texas blues beat." },
+                pt: { t: "Lição 32: O Shuffle", d: "A batida galopante do Texas Blues." },
+                es: { t: "Lección 32: El Shuffle", d: "El ritmo galopante del Texas Blues." },
+                it: { t: "Lezione 32: Lo Shuffle", d: "Il battito galoppante del Texas Blues." },
+                de: { t: "Lektion 32: Der Shuffle", d: "Der galoppierende Texas-Blues-Beat." }
+            },
+            {
+                id: 33, icon: "🧢",
+                en: { t: "Lesson 33: Hip-Hop Beat", d: "Deep kick and delayed snare feel." },
+                pt: { t: "Lição 33: Batida Hip-Hop", d: "Bumbo grave e caixa levemente atrasada." },
+                es: { t: "Lección 33: Ritmo Hip-Hop", d: "Bombo profundo y caja ligeramente retrasada." },
+                it: { t: "Lezione 33: Ritmo Hip-Hop", d: "Cassa profonda e rullante ritardato." },
+                de: { t: "Lektion 33: Hip-Hop Beat", d: "Tiefe Bassdrum, verzögerte Snare." }
+            },
+            {
+                id: 34, icon: "💃",
+                en: { t: "Lesson 34: Motown Groove", d: "Snare hits on every beat (1, 2, 3, 4)." },
+                pt: { t: "Lição 34: Motown Groove", d: "Caixa bate em todos os tempos (1,2,3,4)." },
+                es: { t: "Lección 34: Groove Motown", d: "Caja en cada tiempo (1, 2, 3, 4)." },
+                it: { t: "Lezione 34: Groove Motown", d: "Rullante su ogni battito (1, 2, 3, 4)." },
+                de: { t: "Lektion 34: Motown Groove", d: "Snare auf jedem Schlag (1, 2, 3, 4)." }
+            },
+            {
+                id: 35, icon: "💛",
+                en: { t: "Lesson 35: Rock Ballad", d: "Like 'Yellow' (Coldplay) @ 86 BPM." },
+                pt: { t: "Lição 35: Balada Rock", d: "Como 'Yellow' (Coldplay) @ 86 BPM." },
+                es: { t: "Lección 35: Balada Rock", d: "Como 'Yellow' (Coldplay) @ 86 BPM." },
+                it: { t: "Lezione 35: Ballata Rock", d: "Come 'Yellow' (Coldplay) @ 86 BPM." },
+                de: { t: "Lektion 35: Rock Ballade", d: "Wie 'Yellow' (Coldplay) @ 86 BPM." }
+            },
+            {
+                id: 36, icon: "📏",
+                en: { t: "Lesson 36: Linear Beat", d: "No two limbs hit at the exact same time." },
+                pt: { t: "Lição 36: Ritmo Linear", d: "Nenhum membro bate ao mesmo tempo." },
+                es: { t: "Lección 36: Ritmo Lineal", d: "Ningún miembro golpea al mismo tiempo." },
+                it: { t: "Lezione 36: Ritmo Lineare", d: "Nessun arto colpisce contemporaneamente." },
+                de: { t: "Lektion 36: Linearer Beat", d: "Keine zwei Gliedmaßen schlagen gleichzeitig." }
+            },
+            {
+                id: 37, icon: "💥",
+                en: { t: "Lesson 37: Double Snare", d: "Snare hits twice fast to build energy." },
+                pt: { t: "Lição 37: Caixa Dupla", d: "Caixa duas vezes rápido para dar energia." },
+                es: { t: "Lección 37: Caja Doble", d: "Caja dos veces rápido para dar energía." },
+                it: { t: "Lezione 37: Doppio Rullante", d: "Rullante due volte veloce per energia." },
+                de: { t: "Lektion 37: Doppel-Snare", d: "Snare zweimal schnell für Energie." }
+            },
+            {
+                id: 38, icon: "🇧🇷",
+                en: { t: "Lesson 38: BR Pop Rock", d: "Like 'Só Hoje' (Jota Quest) @ 72 BPM." },
+                pt: { t: "Lição 38: Pop Rock Nacional", d: "A batida de 'Só Hoje' (Jota Quest) @ 72 BPM." },
+                es: { t: "Lección 38: BR Pop Rock", d: "Como 'Só Hoje' (Jota Quest) @ 72 BPM." },
+                it: { t: "Lezione 38: BR Pop Rock", d: "Come 'Só Hoje' (Jota Quest) @ 72 BPM." },
+                de: { t: "Lektion 38: BR Pop Rock", d: "Wie 'Só Hoje' (Jota Quest) @ 72 BPM." }
+            },
+            {
+                id: 39, icon: "🏁",
+                en: { t: "Lesson 39: Ska Beat", d: "Fast hi-hats and offbeat snares." },
+                pt: { t: "Lição 39: Ritmo Ska", d: "Chimbal rápido e caixas no contratempo." },
+                es: { t: "Lección 39: Ritmo Ska", d: "Hi-hat rápido y cajas a contratiempo." },
+                it: { t: "Lezione 39: Ritmo Ska", d: "Charleston veloce e rullanti in controtempo." },
+                de: { t: "Lektion 39: Ska Beat", d: "Schnelle Hi-Hats und Offbeat-Snares." }
+            },
+            {
+                id: 40, icon: "🤘",
+                en: { t: "Lesson 40: Metal Gallop", d: "Heavy Metal fast foot techniques." },
+                pt: { t: "Lição 40: Galope Metal", d: "Técnica de pé rápido do Heavy Metal." },
+                es: { t: "Lección 40: Galope Metal", d: "Técnica de pie rápido del Heavy Metal." },
+                it: { t: "Lezione 40: Galoppo Metal", d: "Tecnica del piede veloce Heavy Metal." },
+                de: { t: "Lektion 40: Metal-Galopp", d: "Heavy Metal schnelle Fußtechniken." }
+            },
+            {
+                id: 41, icon: "🥁",
+                en: { t: "Lesson 41: Tom Fill 2", d: "Triplet rolls around the drum kit." },
+                pt: { t: "Lição 41: Virada de Toms 2", d: "Tercinas ao redor da bateria." },
+                es: { t: "Lección 41: Redoble Toms 2", d: "Tresillos alrededor de la batería." },
+                it: { t: "Lezione 41: Fill Tom 2", d: "Terzine attorno alla batteria." },
+                de: { t: "Lektion 41: Tom Fill 2", d: "Triolen-Rollen über das Schlagzeug." }
+            },
+            {
+                id: 42, icon: "👟",
+                en: { t: "Lesson 42: Funky Kick", d: "Busy footwork with James Brown style." },
+                pt: { t: "Lição 42: Bumbo Funky", d: "Pé ocupado estilo James Brown." },
+                es: { t: "Lección 42: Bombo Funky", d: "Pie ocupado estilo James Brown." },
+                it: { t: "Lezione 42: Cassa Funky", d: "Piede impegnato stile James Brown." },
+                de: { t: "Lektion 42: Funky Kick", d: "Viel Fußarbeit im James-Brown-Stil." }
+            },
+            {
+                id: 43, icon: "✨",
+                en: { t: "Lesson 43: Dance Pop", d: "Like 'Levitating' (Dua Lipa) @ 103 BPM." },
+                pt: { t: "Lição 43: Dance Pop", d: "Como 'Levitating' (Dua Lipa) @ 103 BPM." },
+                es: { t: "Lección 43: Dance Pop", d: "Como 'Levitating' (Dua Lipa) @ 103 BPM." },
+                it: { t: "Lezione 43: Dance Pop", d: "Come 'Levitating' (Dua Lipa) @ 103 BPM." },
+                de: { t: "Lektion 43: Dance Pop", d: "Wie 'Levitating' (Dua Lipa) @ 103 BPM." }
+            },
+            {
+                id: 44, icon: "🎸",
+                en: { t: "Lesson 44: Bo Diddley", d: "The famous 3-2 clave rhythm." },
+                pt: { t: "Lição 44: Bo Diddley", d: "A famosa batida clave 3-2." },
+                es: { t: "Lección 44: Bo Diddley", d: "El famoso ritmo clave 3-2." },
+                it: { t: "Lezione 44: Bo Diddley", d: "Il famoso ritmo clave 3-2." },
+                de: { t: "Lektion 44: Bo Diddley", d: "Der berühmte 3-2-Clave-Rhythmus." }
+            },
+            {
+                id: 45, icon: "🧭",
+                en: { t: "Lesson 45: 12/8 Time", d: "Counting to 12. Great for slow jams." },
+                pt: { t: "Lição 45: Compasso 12/8", d: "Contando até 12. Ótimo para baladas lentas." },
+                es: { t: "Lección 45: Compás 12/8", d: "Contando hasta 12. Ideal para baladas." },
+                it: { t: "Lezione 45: Tempo 12/8", d: "Contare fino a 12. Ottimo per ballate." },
+                de: { t: "Lektion 45: 12/8 Takt", d: "Bis 12 zählen. Großartig für langsame Jams." }
+            },
+            {
+                id: 46, icon: "🎷",
+                en: { t: "Lesson 46: Jazz Swing", d: "The classic Spang-A-Lang ride pattern." },
+                pt: { t: "Lição 46: Jazz Swing", d: "O padrão clássico 'Spang-A-Lang' no ride." },
+                es: { t: "Lección 46: Jazz Swing", d: "El patrón clásico 'Spang-A-Lang' en el ride." },
+                it: { t: "Lezione 46: Jazz Swing", d: "Il classico pattern 'Spang-A-Lang' sul ride." },
+                de: { t: "Lektion 46: Jazz Swing", d: "Das klassische Spang-A-Lang-Ride-Muster." }
+            },
+            {
+                id: 47, icon: "🐝",
+                en: { t: "Lesson 47: Snare Buzz", d: "Pressing the sticks for a buzz roll." },
+                pt: { t: "Lição 47: Rufo de Caixa", d: "Pressionando as baquetas para um rufo contínuo." },
+                es: { t: "Lección 47: Zumbido de Caja", d: "Presionando las baquetas para un redoble." },
+                it: { t: "Lezione 47: Ronzio Rullante", d: "Premere le bacchette per un rullo continuo." },
+                de: { t: "Lektion 47: Snare-Summen", d: "Drücken der Sticks für einen Wirbel." }
+            },
+            {
+                id: 48, icon: "🔥",
+                en: { t: "Lesson 48: Epic Solo 1", d: "Combining grooves and fills seamlessly." },
+                pt: { t: "Lição 48: Solo Épico 1", d: "Combinando ritmos e viradas sem parar." },
+                es: { t: "Lección 48: Solo Épico 1", d: "Combinando ritmos y redobles sin parar." },
+                it: { t: "Lezione 48: Assolo Epico 1", d: "Combinare groove e fill senza interruzioni." },
+                de: { t: "Lektion 48: Episches Solo 1", d: "Grooves und Fills nahtlos kombinieren." }
+            },
+            {
+                id: 49, icon: "🌋",
+                en: { t: "Lesson 49: Epic Solo 2", d: "Using crashes to accent the heavy hits." },
+                pt: { t: "Lição 49: Solo Épico 2", d: "Usando pratos de ataque para os acentos." },
+                es: { t: "Lección 49: Solo Épico 2", d: "Usando platillos crash para los acentos." },
+                it: { t: "Lezione 49: Assolo Epico 2", d: "Usare i crash per accentare i colpi forti." },
+                de: { t: "Lektion 49: Episches Solo 2", d: "Verwendung von Crashes zur Betonung." }
+            },
+            {
+                id: 50, icon: "🏆",
+                en: { t: "Lesson 50: Final Exam", d: "A master mix of everything you learned!" },
+                pt: { t: "Lição 50: Exame Final", d: "Uma super mistura de tudo que aprendeu!" },
+                es: { t: "Lección 50: Examen Final", d: "¡Una súper mezcla de todo lo aprendido!" },
+                it: { t: "Lezione 50: Esame Finale", d: "Un super mix di tutto ciò che hai imparato!" },
+                de: { t: "Lektion 50: Abschluss", d: "Ein Meistermix aus allem Gelernten!" }
+            }
+        ];
+
+        // ========================================================
+        // ENGINE
+        // ========================================================
+        let currentLang = 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            
+            // 1. Update Language Buttons Styles
+            document.querySelectorAll('[id^="lang-"]').forEach(btn => {
+                btn.className = "lang-idle border-2 rounded-xl px-3 py-2 text-2xl transition-all";
+            });
+            document.getElementById(`lang-${lang}`).className = "lang-active border-2 rounded-xl px-3 py-2 text-2xl transition-all";
+
+            // 2. Update Static UI Text
+            document.getElementById('ui-subtitle').innerText = uiText[lang].subtitle;
+            document.getElementById('ui-warnTitle').innerText = uiText[lang].warnTitle;
+            document.getElementById('ui-warnText').innerHTML = uiText[lang].warnText; // using innerHTML for <strong>
+            document.getElementById('ui-courseIndex').innerText = uiText[lang].courseIndex;
+
+            // 3. Render the 51 Lessons Grid
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const container = document.getElementById('grid-container');
+            container.innerHTML = ''; // Clear existing
+
+            curriculum.forEach(lesson => {
+                const data = lesson[currentLang]; // Gets translated title and description
+                
+                // Create anchor tag linking to espaco-liberdade.github.io/drumkids{id}
+                const card = document.createElement('a');
+                card.href = `https://espaco-liberdade.github.io/drumkids${lesson.id}`;
+                card.target = "_blank"; // Optional: opens in new tab
+                
+                // Styling the card
+                card.className = "lesson-card bg-slate-800/60 hover:bg-slate-800 border-2 border-slate-700 rounded-2xl p-5 flex flex-col items-center text-center cursor-pointer decoration-none";
+                
+                // Card Content
+                card.innerHTML = `
+                    <div class="text-5xl mb-3 drop-shadow-lg">${lesson.icon}</div>
+                    <h3 class="text-xl font-bold fun-font mb-2 text-white group-hover:text-cyan-300 transition-colors">${data.t}</h3>
+                    <p class="text-sm text-slate-400 font-semibold leading-snug">${data.d}</p>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Initialize on load with Default Language (English)
+        setLanguage('en');
+
+    </script>
+</body>
+</html>
